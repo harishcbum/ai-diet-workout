@@ -1,0 +1,13 @@
+streamlit
+pandas
+numpy
+scikit-learn
+matplotlib
+seaborn
+beautifulsoup4
+mediapipe
+opencv-python-headless
+joblib
+requests
+streamlit-echarts
+av
