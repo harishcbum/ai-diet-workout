@@ -143,7 +143,7 @@ with st.form("recommendation_form"):
     st.header('Recommendation options (OPTIONAL):')
     nb_recommendations = st.slider('Number of recommendations', 5, 20,step=5)
     ingredient_txt=st.text_input('Specify ingredients to include in the recommendations separated by ";" :',placeholder='Ingredient1;Ingredient2;...')
-    st.caption('Example: Milk;eggs;butter;chicken...')
+    st.caption('Example: Milk, eggs;butter;chicken...')
     generated = st.form_submit_button("Generate")
 
 if generated:
