@@ -149,7 +149,7 @@ with st.form("recommendation_form"):
 if generated:
     with st.spinner('Generating recommendations...'): 
         recommendation=Recommendation(nutritions_values_list,nb_recommendations,ingredient_txt)
-        recommendations=recommendation.generate().json()['output']
+        recommendations=recommendation.generate()
         st.session_state.recommendations=recommendations
     st.session_state.generated=True 
 
