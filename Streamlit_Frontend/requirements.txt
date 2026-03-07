@@ -11,3 +11,6 @@ joblib
 requests
 streamlit-echarts
 av
+opencv-python-headless
+mediapipe
+numpy
