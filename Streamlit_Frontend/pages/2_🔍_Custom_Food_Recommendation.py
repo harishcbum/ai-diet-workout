@@ -44,17 +44,18 @@ class Recommendation:
         generator = Generator(self.nutrition_list, ingredients, params)
         recommendations = generator.generate()
 
-        # Handle different return formats
         if hasattr(recommendations, "json"):
             recommendations = recommendations.json()
 
         if isinstance(recommendations, dict) and "output" in recommendations:
             recommendations = recommendations["output"]
 
-        if recommendations:
-            for recipe in recommendations:
-                if isinstance(recipe, dict) and "Name" in recipe:
-                    recipe['image_link'] = find_image(recipe['Name'])
+        if not isinstance(recommendations, list):
+            recommendations = []
+
+        for recipe in recommendations:
+            if isinstance(recipe, dict) and "Name" in recipe:
+                recipe['image_link'] = find_image(recipe['Name'])
 
         return recommendations
 
@@ -64,48 +65,61 @@ class Display:
     def __init__(self):
         self.nutrition_values = nutrition_values
 
+    # ✅ FIXED VERSION
     def display_recommendation(self, recommendations):
 
-        st.subheader('Recommended recipes:')
+        st.subheader("Recommended recipes:")
 
         if recommendations and len(recommendations) > 0:
 
-            rows = len(recommendations) // 5 if len(recommendations) >= 5 else 1
+            cols = st.columns(5)
 
-            for column, row in zip(st.columns(5), range(5)):
-                with column:
+            for i, recipe in enumerate(recommendations):
 
-                    for recipe in recommendations[rows*row:rows*(row+1)]:
+                with cols[i % 5]:
 
-                        recipe_name = recipe['Name']
+                    recipe_name = recipe.get("Name", "Unknown Recipe")
 
-                        expander = st.expander(recipe_name)
+                    expander = st.expander(recipe_name)
 
-                        recipe_link = recipe.get('image_link', "")
-                        recipe_img = f'<div><center><img src="{recipe_link}" width="200"></center></div>'
+                    recipe_link = recipe.get("image_link", "")
+                    recipe_img = f'<div><center><img src="{recipe_link}" width="200"></center></div>'
 
-                        nutritions_df = pd.DataFrame(
-                            {value: [recipe.get(value, 0)] for value in nutrition_values}
-                        )
+                    nutritions_df = pd.DataFrame(
+                        {value: [recipe.get(value, 0)] for value in self.nutrition_values}
+                    )
 
-                        expander.markdown(recipe_img, unsafe_allow_html=True)
+                    expander.markdown(recipe_img, unsafe_allow_html=True)
 
-                        expander.markdown('<h5 style="text-align:center;">Nutritional Values (g)</h5>', unsafe_allow_html=True)
-                        expander.dataframe(nutritions_df)
+                    expander.markdown(
+                        "<h5 style='text-align:center;'>Nutritional Values (g)</h5>",
+                        unsafe_allow_html=True
+                    )
 
-                        expander.markdown('<h5 style="text-align:center;">Ingredients</h5>', unsafe_allow_html=True)
+                    expander.dataframe(nutritions_df)
 
-                        for ingredient in recipe.get('RecipeIngredientParts', []):
-                            expander.markdown(f"- {ingredient}")
+                    expander.markdown(
+                        "<h5 style='text-align:center;'>Ingredients</h5>",
+                        unsafe_allow_html=True
+                    )
 
-                        expander.markdown('<h5 style="text-align:center;">Recipe Instructions</h5>', unsafe_allow_html=True)
+                    for ingredient in recipe.get("RecipeIngredientParts", []):
+                        expander.markdown(f"- {ingredient}")
 
-                        for instruction in recipe.get('RecipeInstructions', []):
-                            expander.markdown(f"- {instruction}")
+                    expander.markdown(
+                        "<h5 style='text-align:center;'>Recipe Instructions</h5>",
+                        unsafe_allow_html=True
+                    )
 
-                        expander.markdown('<h5 style="text-align:center;">Cooking Time</h5>', unsafe_allow_html=True)
+                    for instruction in recipe.get("RecipeInstructions", []):
+                        expander.markdown(f"- {instruction}")
 
-                        expander.markdown(f"""
+                    expander.markdown(
+                        "<h5 style='text-align:center;'>Cooking Time</h5>",
+                        unsafe_allow_html=True
+                    )
+
+                    expander.markdown(f"""
 - Cook Time: {recipe.get('CookTime',0)} min  
 - Preparation Time: {recipe.get('PrepTime',0)} min  
 - Total Time: {recipe.get('TotalTime',0)} min
@@ -113,7 +127,6 @@ class Display:
 
         else:
             st.info("Couldn't find any recipes with the specified ingredients 🙁")
-
 
 
     def display_overview(self, recommendations):
@@ -166,7 +179,6 @@ class Display:
 
         else:
             st.info("No recipes to display")
-
 
 
 st.markdown("<div class='main-title'><h1>🔍 Custom Food Recommendation</h1></div>", unsafe_allow_html=True)
