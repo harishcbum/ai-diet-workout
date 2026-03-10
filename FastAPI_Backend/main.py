@@ -15,9 +15,9 @@ class params(BaseModel):
     return_distance:bool=False
 
 class PredictionIn(BaseModel):
-    nutrition_input:conlist(float, min_items=9, max_items=9)
-    ingredients:list[str]=[]
-    params:Optional[params]
+    nutrition_input: list[float]
+    ingredients: list[str] = []
+    params: Optional[dict] = None
 
 
 class Recipe(BaseModel):
